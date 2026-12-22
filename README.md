@@ -10,4 +10,6 @@ A Python terminal chatbot using the Groq API through the OpenAI client. It keeps
 
 Reported token usage depends on the API returning usage information; the program warns when a request's usage is missing.
 
+The chatbot uses the Hugging Face `meta-llama/Llama-3.1-8B` tokenizer to limit each message to 100 tokens. Loading it may require internet access, access to the gated model, and Hugging Face authentication. This count can differ from the Groq model's reported usage. The chatbot warns when reported usage exceeds 500 tokens; it does not stop further requests.
+
 Run the offline tests with `pipenv run python -m unittest -v`.

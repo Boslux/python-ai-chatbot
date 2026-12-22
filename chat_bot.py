@@ -2,12 +2,11 @@ import dotenv
 import os
 import time
 from openai import OpenAI
-import tiktoken
+from transformers import AutoTokenizer
 
 dotenv.load_dotenv()
 
-# i used openai lib and rotate to groq api and url.
-# i dont wanna dependant to gorq so i use openai lib
+# I use the OpenAI library with Groq's API so I'm not dependent on a Groq library.
 
 
 class ChatBox:
@@ -19,7 +18,7 @@ class ChatBox:
         )
 
         # system role
-        system_content = "you are helpfull system assistant. your name is nediroyun_bot. Introduce yourself in the first message. always give short and helpfull answers"
+        system_content = "You are a helpful system assistant. Your name is nediroyun_bot. Introduce yourself in the first message. Always give short and helpful answers."
         self.messages = [
             {
 
@@ -59,7 +58,7 @@ class ChatBox:
         summarized_message = {
             "role": "system",
             "content": f'''This is summary of the five early messages:
-            {response.choices[0].message.content} 
+            {response.choices[0].message.content}
             '''
 
         }
@@ -67,17 +66,12 @@ class ChatBox:
         self.messages = [*system_messages,
                          summarized_message, *last_messages]
 
-        print("Summarization was succesfull")
+        print("Summarization was successful")
 
     def trim_messages(self, max_number=4):
         if len(self.messages) < max_number:
             return
 
-        # system_messages=[]
-            # for m in self.messages:
-            #     if m["role"]=="system":
-            #         system_messages.append(m) #append = add
-        # there is same thinks
         system_messages = [m for m in self.messages if m["role"] == "system"]
 
         other_messages = [m for m in self.messages if m["role"] != "system"]
@@ -134,9 +128,8 @@ class ChatBox:
         return response_text
 
     def chat(self):
-        # its tokenizing the all words with the "cl100k_base" dictionary
-        encoding = tiktoken.get_encoding("cl100k_base")
-        # AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
+        encoding = AutoTokenizer.from_pretrained('meta-llama/Llama-3.1-8B')
+
         while True:
             self.iteration += 1
 
@@ -147,13 +140,12 @@ class ChatBox:
                 print("Good luck")
                 break
 
-            # its limited the promp lenght. why we do that, idk but we can. btw actualy i know but its just a joke
-            # token_count = len(encoding.encode(user_input))
-            # if token_count > 50:
-            #     print("your message is exceeded the limit. Try a shorter one, please!")
-            #     continue
-            # if self.total_tokens > 300:
-            #     print("You are speend your all daily tokents")
+            token_count = len(encoding.encode(user_input))
+            if token_count > 100:
+                print("Your message exceeds the limit. Try a shorter one, please!")
+                continue
+            if self.total_tokens > 500:
+                print("You have spent your 500-token budget.")
 
             self.bot(user_input)
 
